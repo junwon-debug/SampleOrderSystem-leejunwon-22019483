@@ -278,6 +278,57 @@ def test_cascade_runs_after_every_single_unit_not_only_after_entry_completion(
     assert entry.units_produced == 2
 
 
+def test_cascade_does_not_confirm_producing_order_when_stock_already_reserved_by_confirmed_order(
+    order_repo, sample_repo, queue_repo
+):
+    _make_sample(sample_repo, avg_time=10.0, stock=0)
+    order_repo.create(sample_id="S-001", customer_name="A", quantity=2, order_id="ORD-A")
+    order_repo.transition_status("ORD-A", OrderStatus.CONFIRMED)
+    order_repo.create(sample_id="S-001", customer_name="B", quantity=2, order_id="ORD-B")
+    order_repo.transition_status("ORD-B", OrderStatus.PRODUCING)
+    queue_repo.create(order_id="ORD-B", sample_id="S-001", shortage_qty=2, actual_production_qty=2)
+    _make_service(order_repo, sample_repo, queue_repo, T0).process()
+
+    _make_service(order_repo, sample_repo, queue_repo, T0 + timedelta(minutes=20)).process()
+
+    assert sample_repo.get_by_id("S-001").stock == 2
+    assert order_repo.get_by_id("ORD-B").status == OrderStatus.PRODUCING.value
+
+
+def test_cascade_confirms_producing_order_once_stock_covers_both_confirmed_reservation_and_it(
+    order_repo, sample_repo, queue_repo
+):
+    _make_sample(sample_repo, avg_time=10.0, stock=0)
+    order_repo.create(sample_id="S-001", customer_name="A", quantity=2, order_id="ORD-A")
+    order_repo.transition_status("ORD-A", OrderStatus.CONFIRMED)
+    order_repo.create(sample_id="S-001", customer_name="B", quantity=2, order_id="ORD-B")
+    order_repo.transition_status("ORD-B", OrderStatus.PRODUCING)
+    queue_repo.create(order_id="ORD-B", sample_id="S-001", shortage_qty=4, actual_production_qty=4)
+    _make_service(order_repo, sample_repo, queue_repo, T0).process()
+
+    _make_service(order_repo, sample_repo, queue_repo, T0 + timedelta(minutes=40)).process()
+
+    assert sample_repo.get_by_id("S-001").stock == 4
+    assert order_repo.get_by_id("ORD-B").status == OrderStatus.CONFIRMED.value
+
+
+def test_cascade_reserves_confirmed_orders_of_other_samples_are_ignored(
+    order_repo, sample_repo, queue_repo
+):
+    _make_sample(sample_repo, sample_id="S-001", avg_time=10.0, stock=0)
+    _make_sample(sample_repo, sample_id="S-002", avg_time=10.0, stock=0)
+    order_repo.create(sample_id="S-002", customer_name="A", quantity=2, order_id="ORD-A")
+    order_repo.transition_status("ORD-A", OrderStatus.CONFIRMED)
+    order_repo.create(sample_id="S-001", customer_name="B", quantity=1, order_id="ORD-B")
+    order_repo.transition_status("ORD-B", OrderStatus.PRODUCING)
+    queue_repo.create(order_id="ORD-B", sample_id="S-001", shortage_qty=1, actual_production_qty=1)
+    _make_service(order_repo, sample_repo, queue_repo, T0).process()
+
+    _make_service(order_repo, sample_repo, queue_repo, T0 + timedelta(minutes=10)).process()
+
+    assert order_repo.get_by_id("ORD-B").status == OrderStatus.CONFIRMED.value
+
+
 def test_current_job_view_returns_none_when_no_in_progress_entry(order_repo, sample_repo, queue_repo):
     service = _make_service(order_repo, sample_repo, queue_repo, T0)
 
