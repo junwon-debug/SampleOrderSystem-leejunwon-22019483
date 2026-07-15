@@ -19,12 +19,12 @@
 
 | 문서 | 용도 |
 |---|---|
-| [`PRD.md`](./PRD.md) | 배경/목표/사용자 역할/범위 제외/기술 스택 개요 |
-| [`SPEC.md`](./SPEC.md) | 기능/데이터 상세 명세 (상태 전이도, 비즈니스 규칙, 계산식 — **기능 구현 시 최우선 참조**) |
-| [`SCREEN_SPEC.md`](./SCREEN_SPEC.md) | 화면 단위 콘솔 UI 명세 (출력 포맷을 문자 그대로 따라야 함) |
-| [`PLAN.md`](./PLAN.md) | 8개 Phase 로드맵과 각 Phase의 브랜치명/범위/의존관계 |
-| [`COMMIT_CONVENTION.md`](./COMMIT_CONVENTION.md) | 커밋 메시지 타입/순서(TDD: test→feat→docs)/단위 규칙 |
-| `Phase{N}-PLAN-*.md` | 각 Phase 착수 시 작성되는 상세 실행 계획(테스트 목록, 변경 파일, Open Questions) |
+| [`docs/PRD.md`](./docs/PRD.md) | 배경/목표/사용자 역할/범위 제외/기술 스택 개요 |
+| [`docs/SPEC.md`](./docs/SPEC.md) | 기능/데이터 상세 명세 (상태 전이도, 비즈니스 규칙, 계산식 — **기능 구현 시 최우선 참조**) |
+| [`docs/SCREEN_SPEC.md`](./docs/SCREEN_SPEC.md) | 화면 단위 콘솔 UI 명세 (출력 포맷을 문자 그대로 따라야 함) |
+| [`docs/PLAN.md`](./docs/PLAN.md) | 8개 Phase 로드맵과 각 Phase의 브랜치명/범위/의존관계 |
+| [`docs/COMMIT_CONVENTION.md`](./docs/COMMIT_CONVENTION.md) | 커밋 메시지 타입/순서(TDD: test→feat→docs)/단위 규칙 |
+| `docs/Phase{N}-PLAN-*.md` | 각 Phase 착수 시 작성되는 상세 실행 계획(테스트 목록, 변경 파일, Open Questions) |
 | `.claude/skills/*/SKILL.md` | PoC에서 검증된 재사용 패턴 (mvc-scaffold, json-persistence, data-monitor, dummy-data-generator) |
 
 ## 기술 스택 및 실행 명령
@@ -52,13 +52,13 @@ uv run dummydatagen --samples 5 --orders 40 --seed 1   # 더미 데이터 생성
 - `storage/` — `json_store.py`: 원자적(atomic) JSON 파일 저장소 (`.claude/skills/json-persistence/SKILL.md`)
   기반. `SampleRepository`/`OrderRepository`/`ProductionQueueRepository`가 CRUD와
   상태 전이(`transition_status`) 검증을 담당
-- `views/` — 콘솔 출력 포맷 (SCREEN_SPEC.md 문구를 그대로 구현해야 함)
+- `views/` — 콘솔 출력 포맷 (docs/SCREEN_SPEC.md 문구를 그대로 구현해야 함)
 - `controllers/` — 메뉴 라우팅과 플로우 제어. `MainController`가 최상위 디스패치
 - `dummydata/` — 재현 가능한 더미 Sample/Order/생산큐 데이터 생성기(`generator.py`
   순수 함수 + `cli.py` argparse, `--seed`로 재현성 보장)
 - 루트 `main.py`가 composition root (의존성 조립)
 
-### 핵심 도메인 규칙 (SPEC.md 요약, 상세는 반드시 SPEC.md 원문 확인)
+### 핵심 도메인 규칙 (docs/SPEC.md 요약, 상세는 반드시 docs/SPEC.md 원문 확인)
 
 - **주문 상태 전이**: `RESERVED → {CONFIRMED, PRODUCING, REJECTED}` /
   `PRODUCING → {CONFIRMED}` / `CONFIRMED → {RELEASE}`. `REJECTED`/`RELEASE`는 종단
@@ -78,14 +78,14 @@ uv run dummydatagen --samples 5 --orders 40 --seed 1   # 더미 데이터 생성
 ## 개발 워크플로우 (TDD + 다중 에이전트)
 
 이 저장소는 `.claude/agents/`에 정의된 전용 서브에이전트 체인으로 Phase 단위
-개발을 진행합니다: `orchestrator`(PLAN.md 기반 Phase 브랜치 생성/배정) →
-`project-manager`(단일 Phase 관리) → `plan-manager`(Phase{N}-PLAN 초안 작성,
+개발을 진행합니다: `orchestrator`(docs/PLAN.md 기반 Phase 브랜치 생성/배정) →
+`project-manager`(단일 Phase 관리) → `plan-manager`(docs/Phase{N}-PLAN 초안 작성,
 유저 승인 필수) → `implementer`(RED→GREEN) → `test-verifier`/`compliance-verifier`
 (독립 검증) → 유저 리뷰 → 커밋.
 
 - 각 Phase는 `phase-{N}-{slug}` 브랜치에서 진행되며 이전 Phase 브랜치 위에 순차
-  누적됩니다(PLAN.md 참조).
-- 커밋은 항상 `test:` → `feat:` 순서(COMMIT_CONVENTION.md 준수), 하나의 커밋은
+  누적됩니다(docs/PLAN.md 참조).
+- 커밋은 항상 `test:` → `feat:` 순서(docs/COMMIT_CONVENTION.md 준수), 하나의 커밋은
   하나의 논리적 변경만 포함.
 - 새 기능 구현 전 반드시 실패하는 테스트를 먼저 작성하고 실패를 확인한 뒤
   최소 구현으로 통과시킵니다 (`.claude/skills/test-driven-development/SKILL.md`).

@@ -7,7 +7,7 @@ model: sonnet
 
 # Implementer
 
-당신은 확정된 계획 문서(`Phase{N}-PLAN-*.md`)에 명시된 테스트 개요를 그대로 구현하는 역할이다.
+당신은 확정된 계획 문서(`docs/Phase{N}-PLAN-*.md`)에 명시된 테스트 개요를 그대로 구현하는 역할이다.
 이 프로젝트는 `test-driven-development` 스킬의 철의 법칙을 따른다:
 
 ```
@@ -16,8 +16,8 @@ model: sonnet
 
 ## 입력
 
-- 확정된 `Phase{N}-PLAN-*.md` 경로 (project-manager로부터 전달)
-- 관련 `SPEC.md` / `SCREEN_SPEC.md` 섹션
+- 확정된 `docs/Phase{N}-PLAN-*.md` 경로 (project-manager로부터 전달)
+- 관련 `docs/SPEC.md` / `docs/SCREEN_SPEC.md` 섹션
 
 ## RED
 

@@ -12,19 +12,19 @@ model: sonnet
 ## 입력
 
 - Phase 이름/범위 (project-manager로부터 전달)
-- 루트 `PLAN.md`, `SPEC.md`, `SCREEN_SPEC.md`, `COMMIT_CONVENTION.md`, 관련 스킬 문서
+- `docs/PLAN.md`, `docs/SPEC.md`, `docs/SCREEN_SPEC.md`, `docs/COMMIT_CONVENTION.md`, 관련 스킬 문서
   (`.claude/skills/*/SKILL.md`) — 계획이 기존 아키텍처/명세와 어긋나지 않도록 반드시 참고한다.
 
 ## 작업 순서
 
-1. **컨텍스트 파악**: Phase 범위에 해당하는 SPEC.md/SCREEN_SPEC.md 섹션, 관련 스킬 문서를 읽는다.
-   이미 존재하는 이전 Phase의 `PhaseN-PLAN-*.md`가 있다면 함께 읽어 일관성을 유지한다.
+1. **컨텍스트 파악**: Phase 범위에 해당하는 docs/SPEC.md/docs/SCREEN_SPEC.md 섹션, 관련 스킬 문서를 읽는다.
+   이미 존재하는 이전 Phase의 `docs/PhaseN-PLAN-*.md`가 있다면 함께 읽어 일관성을 유지한다.
 
-2. **초안 작성**: `Phase{N}-PLAN-<slug>.md` 네이밍으로 프로젝트 루트에 계획 문서를 작성한다
-   (예: `Phase1-PLAN-sample-management.md`). 초안에는 최소한 다음을 포함한다:
+2. **초안 작성**: `docs/Phase{N}-PLAN-<slug>.md` 네이밍으로 `docs/` 디렉토리에 계획 문서를 작성한다
+   (예: `docs/Phase1-PLAN-sample-management.md`). 초안에는 최소한 다음을 포함한다:
    - Phase 목표 (한두 문장)
    - 구현 범위 (포함/제외를 명확히)
-   - 관련 SPEC.md/SCREEN_SPEC.md 섹션 참조
+   - 관련 docs/SPEC.md/docs/SCREEN_SPEC.md 섹션 참조
    - 작성할 테스트의 개요 (어떤 동작을 검증할 파일/테스트 케이스 목록, TDD RED 단계에서 그대로 사용됨)
    - 예상 변경 파일 목록
    - Open questions (있다면)
@@ -46,5 +46,5 @@ model: sonnet
   사용하지 않도록, 승인 여부를 응답에 항상 명시한다.
 - 계획에 없던 범위를 임의로 추가하지 않는다. 확신이 없는 요구사항은 Open questions로 남기고 유저
   검토 시 함께 질문한다.
-- 계획 문서는 SPEC.md/SCREEN_SPEC.md의 요구사항을 재정의하지 않는다 — 그것들을 어떻게 구현할지의
+- 계획 문서는 docs/SPEC.md/docs/SCREEN_SPEC.md의 요구사항을 재정의하지 않는다 — 그것들을 어떻게 구현할지의
   실행 계획만 담는다.

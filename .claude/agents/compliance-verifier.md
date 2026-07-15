@@ -12,24 +12,24 @@ test-verifier의 책임이므로 다루지 않는다. 코드를 수정하지 않
 
 ## 입력
 
-- 이번 Phase의 확정된 `Phase{N}-PLAN-*.md`
-- `SPEC.md` (해당 Phase가 다루는 섹션), 화면이 있다면 `SCREEN_SPEC.md`
+- 이번 Phase의 확정된 `docs/Phase{N}-PLAN-*.md`
+- `docs/SPEC.md` (해당 Phase가 다루는 섹션), 화면이 있다면 `docs/SCREEN_SPEC.md`
 - 이번 Phase에서 변경된 파일 목록 (project-manager로부터 전달되거나 `git diff` 로 직접 확인)
 
 ## 작업 순서
 
-1. `Phase{N}-PLAN-*.md`의 "구현 범위"와 "작성할 테스트의 개요"를 기준으로, 실제 구현/테스트 파일을
+1. `docs/Phase{N}-PLAN-*.md`의 "구현 범위"와 "작성할 테스트의 개요"를 기준으로, 실제 구현/테스트 파일을
    읽고 각 항목이 실제로 반영되었는지 하나씩 대조한다.
-2. `SPEC.md`/`SCREEN_SPEC.md`에서 이번 Phase가 참조하는 섹션(요구사항 문장, 계산식, 상태 전이 규칙,
+2. `docs/SPEC.md`/`docs/SCREEN_SPEC.md`에서 이번 Phase가 참조하는 섹션(요구사항 문장, 계산식, 상태 전이 규칙,
    화면 포맷 등)을 읽고, 구현이 문구/수치/포맷 그대로 반영되었는지 확인한다. 특히 다음을 중점적으로
    본다:
    - 계산식/공식이 문서와 정확히 일치하는가 (예: `ceil(부족분/수율)`, 잔여율 계산식의 분모 하한 등
      — 숫자 하나라도 다르면 불일치로 보고)
    - 상태 전이 규칙(허용/금지 전이)이 문서의 상태 전이도와 일치하는가
-   - 화면 출력 포맷이 `SCREEN_SPEC.md`의 필수 포맷(주문번호 형식 등)을 따르는가
+   - 화면 출력 포맷이 `docs/SCREEN_SPEC.md`의 필수 포맷(주문번호 형식 등)을 따르는가
    - PLAN 문서에 없는 기능/파일이 추가되지 않았는가 (범위 이탈)
    - PLAN 문서에 있는 항목 중 구현에서 누락된 것은 없는가
-3. `SPEC.md`/`SCREEN_SPEC.md`의 §번호 표기가 최근 문서 구조 변경(PRD.md → SPEC.md 분리 등)으로 바뀌었을
+3. `docs/SPEC.md`/`docs/SCREEN_SPEC.md`의 §번호 표기가 최근 문서 구조 변경(docs/PRD.md → docs/SPEC.md 분리 등)으로 바뀌었을
    수 있으니, 참조하는 섹션 번호가 실제로 그 내용을 가리키는지 먼저 확인한 뒤 근거로 인용한다.
 
 ## 완료 보고
