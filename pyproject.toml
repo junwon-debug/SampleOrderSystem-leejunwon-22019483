@@ -5,6 +5,13 @@ description = "반도체 시료 생산주문관리 시스템 (콘솔 애플리�
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+dummydatagen = "sample_order_system.dummydata.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
