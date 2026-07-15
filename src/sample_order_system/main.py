@@ -31,7 +31,7 @@ def build_main_controller() -> MainController:
     order_repo = OrderRepository(JsonFileStore(DATA_DIR / "orders.json"))
 
     sample_controller = SampleController(sample_repo, SampleView())
-    order_controller = OrderController(order_repo, OrderView())
+    order_controller = OrderController(order_repo, sample_repo, OrderView())
     approval_controller = ApprovalController(order_repo, ApprovalView())
     monitoring_controller = MonitoringController(sample_repo, order_repo, MonitoringView())
     production_controller = ProductionController(order_repo, ProductionView())
