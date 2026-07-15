@@ -107,3 +107,42 @@ def test_transition_rejected_to_anything_raises(repo):
 def test_transition_unknown_order_id_raises(repo):
     with pytest.raises(KeyError):
         repo.transition_status("ORD-999", OrderStatus.CONFIRMED)
+
+
+def test_create_defaults_approved_at_to_none(repo):
+    order = repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+
+    assert order.approved_at is None
+
+
+def test_transition_status_stamps_approved_at_on_reserved_to_confirmed(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+
+    updated = repo.transition_status("ORD-001", OrderStatus.CONFIRMED)
+
+    assert updated.approved_at is not None
+
+
+def test_transition_status_stamps_approved_at_on_reserved_to_producing(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+
+    updated = repo.transition_status("ORD-001", OrderStatus.PRODUCING)
+
+    assert updated.approved_at is not None
+
+
+def test_transition_status_does_not_stamp_approved_at_on_reserved_to_rejected(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+
+    updated = repo.transition_status("ORD-001", OrderStatus.REJECTED)
+
+    assert updated.approved_at is None
+
+
+def test_transition_status_does_not_overwrite_approved_at_on_producing_to_confirmed(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+    first = repo.transition_status("ORD-001", OrderStatus.PRODUCING)
+
+    second = repo.transition_status("ORD-001", OrderStatus.CONFIRMED)
+
+    assert second.approved_at == first.approved_at
