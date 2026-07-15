@@ -30,7 +30,7 @@
 | 5 | 생산 라인 (생산 큐 처리 + FIFO 전환) | `phase-5-production-line` | 대기 | 4 |
 | 6 | 출고 처리 | `phase-6-release` | 대기 | 5 |
 | 7 | 모니터링 | `phase-7-monitoring` | 대기 | 6 |
-| 8 | 메인 메뉴 통합 + 더미 데이터 생성기 | `phase-8-integration-dummy-data` | 대기 | 7 |
+| 8 | 메인 메뉴 통합 + 더미 데이터 생성기 | `phase-8-integration-dummy-data` | 완료 | 7 |
 
 ---
 
