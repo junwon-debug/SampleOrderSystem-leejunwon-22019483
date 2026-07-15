@@ -210,7 +210,7 @@ def test_approve_flow_accounts_for_preceding_confirmed_and_producing_orders_of_s
     assert queue_entries[0].shortage_qty == 3
 
 
-def test_approve_flow_treats_existing_queue_production_as_available_stock(
+def test_approve_flow_defers_to_producing_without_new_queue_entry_when_only_queued_production_covers_order(
     order_repo, sample_repo, queue_repo
 ):
     _make_sample(sample_repo, stock=2, yield_=1.0)
@@ -224,7 +224,11 @@ def test_approve_flow_treats_existing_queue_production_as_available_stock(
     controller.run()
 
     order = order_repo.get_by_id("ORD-0001")
-    assert order.status == OrderStatus.CONFIRMED.value
+    # Physical stock (2) alone cannot immediately cover the order (10), even
+    # though stock + already-queued production (2 + 8 = 10) would. The order
+    # defers to PRODUCING and waits for the existing queue to cascade-confirm
+    # it; no new queue entry is created for it.
+    assert order.status == OrderStatus.PRODUCING.value
     assert len(queue_repo.list_all()) == 1  # unchanged, no new entry added
 
 
@@ -248,6 +252,34 @@ def test_approve_flow_queued_production_qty_uses_remaining_units_not_full_actual
     # => PRODUCING. The old (buggy) full-qty calc would wrongly yield
     # available = stock(2) + actual_production_qty(8) = 10 >= 5 => CONFIRMED.
     assert order.status == OrderStatus.PRODUCING.value
+    queue_entries = queue_repo.list_all()
+    assert len(queue_entries) == 2
+    new_entry = next(e for e in queue_entries if e.order_id == "ORD-0001")
+    assert new_entry.shortage_qty == 1
+    assert new_entry.actual_production_qty == 1
+
+
+def test_approve_flow_confirms_immediately_only_when_physical_stock_minus_preceding_demand_covers_order(
+    order_repo, sample_repo, queue_repo
+):
+    _make_sample(sample_repo, stock=10, yield_=1.0)
+    _make_reserved_order(order_repo, "ORD-0000", quantity=8)
+    order_repo.transition_status("ORD-0000", OrderStatus.CONFIRMED)
+    queue_repo.create(
+        order_id="ORD-OLD", sample_id="S-001", shortage_qty=5, actual_production_qty=5
+    )
+    _make_reserved_order(order_repo, "ORD-0001", quantity=2)
+    view = FakeApprovalView(selections=["1"], approval_choice="Y")
+    controller = ApprovalController(order_repo, sample_repo, queue_repo, view)
+
+    controller.run()
+
+    order = order_repo.get_by_id("ORD-0001")
+    # Physical stock (10) minus preceding unfulfilled demand (8, from
+    # ORD-0000) = 2 >= order_quantity (2) => immediate CONFIRMED, regardless
+    # of any pending queued production for other orders.
+    assert order.status == OrderStatus.CONFIRMED.value
+    assert len(queue_repo.list_all()) == 1  # unchanged, no new entry added
 
 
 def test_reject_flow_transitions_reserved_order_to_rejected_without_queue_entry(

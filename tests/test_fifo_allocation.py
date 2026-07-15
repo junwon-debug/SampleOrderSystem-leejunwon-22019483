@@ -22,7 +22,7 @@ def test_confirms_when_current_stock_alone_covers_order():
     assert result.estimated_production_minutes == 0.0
 
 
-def test_confirms_when_stock_plus_queued_production_covers_order():
+def test_producing_with_no_new_queue_entry_when_stock_plus_queued_production_covers_order_but_physical_stock_alone_is_insufficient():
     result = evaluate_allocation(
         order_quantity=10,
         current_stock=5,
@@ -32,7 +32,7 @@ def test_confirms_when_stock_plus_queued_production_covers_order():
         avg_production_time_min=1.0,
     )
 
-    assert result.new_status == OrderStatus.CONFIRMED
+    assert result.new_status == OrderStatus.PRODUCING
     assert result.shortage_qty == 0
     assert result.actual_production_qty == 0
 
@@ -49,6 +49,36 @@ def test_confirms_at_exact_boundary_available_equals_required():
 
     assert result.new_status == OrderStatus.CONFIRMED
     assert result.shortage_qty == 0
+
+
+def test_confirms_only_when_physical_stock_alone_minus_preceding_demand_covers_order():
+    result = evaluate_allocation(
+        order_quantity=10,
+        current_stock=10,
+        queued_production_qty=0,
+        preceding_unfulfilled_qty=0,
+        yield_=0.9,
+        avg_production_time_min=1.0,
+    )
+
+    assert result.new_status == OrderStatus.CONFIRMED
+    assert result.shortage_qty == 0
+    assert result.actual_production_qty == 0
+
+
+def test_does_not_confirm_immediately_when_only_queued_production_not_yet_physical_stock_would_cover_order():
+    result = evaluate_allocation(
+        order_quantity=10,
+        current_stock=0,
+        queued_production_qty=10,
+        preceding_unfulfilled_qty=0,
+        yield_=0.9,
+        avg_production_time_min=1.0,
+    )
+
+    assert result.new_status == OrderStatus.PRODUCING
+    assert result.shortage_qty == 0
+    assert result.actual_production_qty == 0
 
 
 def test_producing_when_shortage_remains_after_stock_and_queue():
