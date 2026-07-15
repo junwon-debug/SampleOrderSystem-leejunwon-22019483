@@ -12,7 +12,8 @@
   - [`docs/`](./docs) 디렉토리: [`PRD.md`](./docs/PRD.md)(제품 개요), [`SPEC.md`](./docs/SPEC.md)(기능/데이터 명세),
     [`SCREEN_SPEC.md`](./docs/SCREEN_SPEC.md)(화면 명세), [`PLAN.md`](./docs/PLAN.md)(Phase 로드맵),
     [`COMMIT_CONVENTION.md`](./docs/COMMIT_CONVENTION.md)(커밋 규칙), `Phase{N}-PLAN-*.md`(Phase별 상세 실행 계획,
-    8개 전 Phase 작성 완료) 8종 문서를 체계적으로 관리
+    8개 전 Phase 작성 완료), `BUGFIX-*-PLAN.md`(Phase 완료 후 발견된 버그의 원인 분석/수정 계획) 8종+ 문서를
+    체계적으로 관리
 - [x] **2. Harness 도입**
   - `.claude/agents/` 아래 `orchestrator → project-manager → plan-manager → implementer → test-verifier
     /compliance-verifier`로 이어지는 전용 서브에이전트 하네스를 구성해, PLAN.md 기반 Phase 단위 개발
@@ -20,7 +21,7 @@
   - `.claude/skills/`에 PoC에서 검증된 재사용 패턴(mvc-scaffold, json-persistence, data-monitor,
     dummy-data-generator, test-driven-development)을 스킬 문서로 정리해 재사용
 - [x] **3. Test**
-  - `pytest` 기반 단위/통합/E2E 테스트 **252개 전부 통과** (`uv run pytest -q`)
+  - `pytest` 기반 단위/통합/E2E 테스트 **269개 전부 통과** (`uv run pytest -q`)
   - RED(실패 확인) → GREEN(최소 구현) TDD 절차를 모든 기능에 적용, 계산식/상태 전이/화면 포맷 등
     경계값까지 포함해 검증
   - `test-verifier` 서브에이전트가 매 Phase마다 독립적으로 테스트 스위트 통과 여부를 재확인
@@ -30,9 +31,10 @@
   - `compliance-verifier` 서브에이전트가 매 Phase마다 구현이 계획/명세 범위를 벗어나지 않는지
     (임의 기능 추가, 과도한 일반화 등) 별도로 검증
 - [x] **5. Commit 이력**
-  - [`COMMIT_CONVENTION.md`](./docs/COMMIT_CONVENTION.md)에 정의된 `test:` → `feat:` → `docs:` 순서를
-    전 커밋에 일관 적용 (총 59개 커밋: `test` 21 / `feat` 19 / `docs` 13 / `chore` 4 / `fix` 1)
-  - Phase별 전용 브랜치(`phase-{N}-{slug}`)에서 작업 후 순차적으로 `master`에 누적 병합
+  - [`COMMIT_CONVENTION.md`](./docs/COMMIT_CONVENTION.md)에 정의된 `test:` → `feat:`/`fix:` → `docs:` 순서를
+    전 커밋에 일관 적용 (총 70개 커밋: `test` 24 / `feat` 19 / `docs` 18 / `fix` 4 / `chore` 4)
+  - Phase별 전용 브랜치(`phase-{N}-{slug}`)에서 작업 후 순차적으로 `master`에 누적 병합, Phase 완료
+    이후 발견된 버그는 `fix/{slug}` 브랜치에서 동일한 TDD 워크플로우로 수정 후 병합
 
 ## 2. 설치 방법 (Installation)
 
@@ -92,7 +94,7 @@ uv run dummydatagen --samples 5 --orders 40 --seed 1
 ### 테스트 실행
 
 ```bash
-uv run pytest -q            # 전체 테스트 실행 (252 passed)
+uv run pytest -q            # 전체 테스트 실행 (269 passed)
 uv run pytest tests/test_x.py -q   # 특정 테스트 파일만 실행
 ```
 
