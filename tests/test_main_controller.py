@@ -31,6 +31,14 @@ class RecordingSubController:
         self.calls += 1
 
 
+class RecordingProductionLineService:
+    def __init__(self):
+        self.calls = 0
+
+    def process(self):
+        self.calls += 1
+
+
 def _build_controller(choices):
     subs = {
         "sample": RecordingSubController(),
@@ -41,6 +49,7 @@ def _build_controller(choices):
         "release": RecordingSubController(),
     }
     view = FakeMainView(choices)
+    production_line_service = RecordingProductionLineService()
     controller = MainController(
         sample_controller=subs["sample"],
         order_controller=subs["order"],
@@ -48,9 +57,11 @@ def _build_controller(choices):
         monitoring_controller=subs["monitoring"],
         production_controller=subs["production"],
         release_controller=subs["release"],
+        production_line_service=production_line_service,
         view=view,
     )
     subs["view"] = view
+    subs["production_line_service"] = production_line_service
     return controller, subs
 
 
@@ -95,3 +106,12 @@ class FakeSubView:
 
     def show_message(self, msg):
         self.messages.append(msg)
+
+
+def test_run_calls_production_line_service_process_on_every_loop_iteration():
+    controller, subs = _build_controller(["1", "2", "0"])
+
+    controller.run()
+
+    # once per loop iteration: "1", "2", "0" => 3 iterations
+    assert subs["production_line_service"].calls == 3
