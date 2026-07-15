@@ -34,6 +34,7 @@ class Order:
     quantity: int
     status: str
     created_at: str
+    approved_at: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -100,6 +101,12 @@ class OrderRepository:
                         f"Invalid status transition: {current.value} -> {new_status.value}"
                     )
                 r["status"] = new_status.value
+                if (
+                    current == OrderStatus.RESERVED
+                    and new_status != OrderStatus.REJECTED
+                    and r.get("approved_at") is None
+                ):
+                    r["approved_at"] = datetime.now(timezone.utc).isoformat()
                 self._store.save(records)
                 return Order.from_dict(r)
         raise KeyError(f"Order not found: {order_id}")
