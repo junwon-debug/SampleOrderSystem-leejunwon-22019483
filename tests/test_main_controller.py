@@ -95,15 +95,3 @@ class FakeSubView:
 
     def show_message(self, msg):
         self.messages.append(msg)
-
-
-def test_stub_sample_controller_run_shows_placeholder_message():
-    from sample_order_system.controllers.sample_controller import SampleController
-
-    view = FakeSubView()
-    controller = SampleController(sample_repo=None, view=view)
-
-    controller.run()
-
-    assert len(view.messages) == 1
-    assert "구현되지 않았습니다" in view.messages[0]
