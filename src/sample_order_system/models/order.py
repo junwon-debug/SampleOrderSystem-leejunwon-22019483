@@ -35,6 +35,7 @@ class Order:
     status: str
     created_at: str
     approved_at: str | None = None
+    released_at: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -107,6 +108,12 @@ class OrderRepository:
                     and r.get("approved_at") is None
                 ):
                     r["approved_at"] = datetime.now(timezone.utc).isoformat()
+                if (
+                    current == OrderStatus.CONFIRMED
+                    and new_status == OrderStatus.RELEASE
+                    and r.get("released_at") is None
+                ):
+                    r["released_at"] = datetime.now(timezone.utc).isoformat()
                 self._store.save(records)
                 return Order.from_dict(r)
         raise KeyError(f"Order not found: {order_id}")
