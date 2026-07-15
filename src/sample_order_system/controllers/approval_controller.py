@@ -98,7 +98,7 @@ class ApprovalController:
 
         if choice == "Y":
             updated = self.order_repo.transition_status(order.order_id, result.new_status)
-            if result.new_status == OrderStatus.PRODUCING:
+            if result.actual_production_qty > 0:
                 self.queue_repo.create(
                     order_id=order.order_id,
                     sample_id=order.sample_id,

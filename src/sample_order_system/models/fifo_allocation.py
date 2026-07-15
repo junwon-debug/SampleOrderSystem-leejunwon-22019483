@@ -30,10 +30,19 @@ def evaluate_allocation(
     if yield_ <= 0:
         raise ValueError("Yield must be greater than zero to evaluate production allocation.")
 
+    immediately_confirmable_stock = current_stock - preceding_unfulfilled_qty
+    if immediately_confirmable_stock >= order_quantity:
+        return AllocationResult(OrderStatus.CONFIRMED, 0, 0, 0.0)
+
     available = current_stock + queued_production_qty
     required = preceding_unfulfilled_qty + order_quantity
     if available >= required:
-        return AllocationResult(OrderStatus.CONFIRMED, 0, 0, 0.0)
+        # Already-queued production (for other orders ahead in line) will
+        # eventually cover this order too; no new queue entry is needed. This
+        # order waits in PRODUCING and gets cascade-confirmed (SPEC.md
+        # §3.4.1, ProductionLineService._cascade_confirm) as existing queued
+        # units complete.
+        return AllocationResult(OrderStatus.PRODUCING, 0, 0, 0.0)
 
     shortage = required - available
     actual_production_qty = math.ceil(shortage / yield_)
