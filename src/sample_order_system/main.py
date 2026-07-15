@@ -13,6 +13,7 @@ from sample_order_system.controllers.production_controller import ProductionCont
 from sample_order_system.controllers.release_controller import ReleaseController
 from sample_order_system.controllers.sample_controller import SampleController
 from sample_order_system.models.order import OrderRepository
+from sample_order_system.models.production_queue import ProductionQueueRepository
 from sample_order_system.models.sample import SampleRepository
 from sample_order_system.storage.json_store import JsonFileStore
 from sample_order_system.views.approval_view import ApprovalView
@@ -29,10 +30,11 @@ DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 def build_main_controller() -> MainController:
     sample_repo = SampleRepository(JsonFileStore(DATA_DIR / "samples.json"))
     order_repo = OrderRepository(JsonFileStore(DATA_DIR / "orders.json"))
+    production_queue_repo = ProductionQueueRepository(JsonFileStore(DATA_DIR / "production_queue.json"))
 
     sample_controller = SampleController(sample_repo, SampleView())
     order_controller = OrderController(order_repo, sample_repo, OrderView())
-    approval_controller = ApprovalController(order_repo, ApprovalView())
+    approval_controller = ApprovalController(order_repo, sample_repo, production_queue_repo, ApprovalView())
     monitoring_controller = MonitoringController(sample_repo, order_repo, MonitoringView())
     production_controller = ProductionController(order_repo, ProductionView())
     release_controller = ReleaseController(order_repo, sample_repo, ReleaseView())
