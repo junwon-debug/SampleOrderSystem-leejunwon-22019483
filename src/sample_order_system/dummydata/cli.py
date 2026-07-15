@@ -13,7 +13,6 @@ from pathlib import Path
 
 from sample_order_system.dummydata.generator import (
     generate_orders,
-    generate_production_queue_entries,
     generate_samples,
 )
 from sample_order_system.storage.json_store import JsonFileStore
@@ -45,11 +44,10 @@ def main(argv: list[str] | None = None) -> None:
     all_samples = existing_samples + new_samples
 
     samples_pool = all_samples if all_samples else new_samples
-    new_orders = generate_orders(args.orders, samples_pool, existing_orders, rng, date.today())
+    new_orders, new_queue_entries = generate_orders(
+        args.orders, samples_pool, existing_orders, existing_queue_entries, rng, date.today()
+    )
     all_orders = existing_orders + new_orders
-
-    samples_by_id = {s["id"]: s for s in all_samples}
-    new_queue_entries = generate_production_queue_entries(new_orders, samples_by_id, rng)
     all_queue_entries = existing_queue_entries + new_queue_entries
 
     samples_store.save(all_samples)
