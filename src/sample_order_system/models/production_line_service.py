@@ -109,15 +109,22 @@ class ProductionLineService:
 
     def _cascade_confirm(self, sample_id: str) -> None:
         stock = self.sample_repo.get_by_id(sample_id).stock
+        all_orders = self.order_repo.list_all()
+
+        confirmed_reserved = sum(
+            o.quantity
+            for o in all_orders
+            if o.sample_id == sample_id and o.status == OrderStatus.CONFIRMED.value
+        )
         producing_orders = sorted(
             (
                 o
-                for o in self.order_repo.list_all()
+                for o in all_orders
                 if o.sample_id == sample_id and o.status == OrderStatus.PRODUCING.value
             ),
             key=lambda o: o.approved_at or "",
         )
-        running_stock = stock
+        running_stock = stock - confirmed_reserved
         for order in producing_orders:
             if running_stock >= order.quantity:
                 self.order_repo.transition_status(order.order_id, OrderStatus.CONFIRMED)
