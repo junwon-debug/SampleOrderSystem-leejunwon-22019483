@@ -1,0 +1,15 @@
+[project]
+name = "sample-order-system"
+version = "0.1.0"
+description = "반도체 시료 생산주문관리 시스템 (콘솔 애플리케이션)"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
