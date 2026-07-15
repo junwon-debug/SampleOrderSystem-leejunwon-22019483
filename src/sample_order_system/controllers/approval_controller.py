@@ -65,7 +65,8 @@ class ApprovalController:
         sample = self.sample_repo.get_by_id(order.sample_id)
 
         queued_production_qty = sum(
-            e.actual_production_qty for e in self.queue_repo.list_by_sample(order.sample_id)
+            e.actual_production_qty - e.units_produced
+            for e in self.queue_repo.list_by_sample(order.sample_id)
         )
         preceding_unfulfilled_qty = sum(
             o.quantity
