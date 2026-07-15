@@ -14,6 +14,7 @@ class MainController:
         monitoring_controller,
         production_controller,
         release_controller,
+        production_line_service,
         view,
     ):
         self.sample_controller = sample_controller
@@ -22,10 +23,12 @@ class MainController:
         self.monitoring_controller = monitoring_controller
         self.production_controller = production_controller
         self.release_controller = release_controller
+        self.production_line_service = production_line_service
         self.view = view
 
     def run(self) -> None:
         while True:
+            self.production_line_service.process()
             choice = self.view.show_main_menu()
             if choice == "1":
                 self.sample_controller.run()
