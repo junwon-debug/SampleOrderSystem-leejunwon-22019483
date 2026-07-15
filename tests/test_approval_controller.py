@@ -228,6 +228,28 @@ def test_approve_flow_treats_existing_queue_production_as_available_stock(
     assert len(queue_repo.list_all()) == 1  # unchanged, no new entry added
 
 
+def test_approve_flow_queued_production_qty_uses_remaining_units_not_full_actual_production_qty(
+    order_repo, sample_repo, queue_repo
+):
+    _make_sample(sample_repo, stock=2, yield_=1.0)
+    entry = queue_repo.create(
+        order_id="ORD-OLD", sample_id="S-001", shortage_qty=8, actual_production_qty=8
+    )
+    # 6 of the 8 units already produced and reflected in stock; only 2 remain queued.
+    queue_repo.increment_units_produced(entry.order_id, 6)
+    _make_reserved_order(order_repo, "ORD-0001", quantity=5)
+    view = FakeApprovalView(selections=["1"], approval_choice="Y")
+    controller = ApprovalController(order_repo, sample_repo, queue_repo, view)
+
+    controller.run()
+
+    order = order_repo.get_by_id("ORD-0001")
+    # Correct (remaining-based) available = stock(2) + remaining_queued(2) = 4 < required(5)
+    # => PRODUCING. The old (buggy) full-qty calc would wrongly yield
+    # available = stock(2) + actual_production_qty(8) = 10 >= 5 => CONFIRMED.
+    assert order.status == OrderStatus.PRODUCING.value
+
+
 def test_reject_flow_transitions_reserved_order_to_rejected_without_queue_entry(
     order_repo, sample_repo, queue_repo
 ):
