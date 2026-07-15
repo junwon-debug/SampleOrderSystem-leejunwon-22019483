@@ -1,10 +1,14 @@
-"""Controller stub for [5] 생산라인 조회. Real flow implemented in Phase 5."""
+"""Controller for [5] 생산라인 조회 (SCREEN_SPEC.md §6, Phase 5 PLAN §6-1)."""
 
 
 class ProductionController:
-    def __init__(self, order_repo, view):
-        self.order_repo = order_repo
+    def __init__(self, production_line_service, view):
+        self.production_line_service = production_line_service
         self.view = view
 
     def run(self) -> None:
-        self.view.show_message(">> 생산라인 조회 기능은 아직 구현되지 않았습니다.")
+        self.production_line_service.process()
+        current = self.production_line_service.current_job_view()
+        waiting = self.production_line_service.waiting_queue_view()
+        self.view.show_current_job(current)
+        self.view.show_waiting_queue(waiting)

@@ -13,6 +13,7 @@ from sample_order_system.controllers.production_controller import ProductionCont
 from sample_order_system.controllers.release_controller import ReleaseController
 from sample_order_system.controllers.sample_controller import SampleController
 from sample_order_system.models.order import OrderRepository
+from sample_order_system.models.production_line_service import ProductionLineService
 from sample_order_system.models.production_queue import ProductionQueueRepository
 from sample_order_system.models.sample import SampleRepository
 from sample_order_system.storage.json_store import JsonFileStore
@@ -36,7 +37,8 @@ def build_main_controller() -> MainController:
     order_controller = OrderController(order_repo, sample_repo, OrderView())
     approval_controller = ApprovalController(order_repo, sample_repo, production_queue_repo, ApprovalView())
     monitoring_controller = MonitoringController(sample_repo, order_repo, MonitoringView())
-    production_controller = ProductionController(order_repo, ProductionView())
+    production_line_service = ProductionLineService(production_queue_repo, order_repo, sample_repo)
+    production_controller = ProductionController(production_line_service, ProductionView())
     release_controller = ReleaseController(order_repo, sample_repo, ReleaseView())
 
     return MainController(
@@ -46,6 +48,7 @@ def build_main_controller() -> MainController:
         monitoring_controller=monitoring_controller,
         production_controller=production_controller,
         release_controller=release_controller,
+        production_line_service=production_line_service,
         view=MainView(sample_repo=sample_repo, order_repo=order_repo),
     )
 
