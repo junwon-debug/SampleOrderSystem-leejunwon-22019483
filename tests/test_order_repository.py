@@ -146,3 +146,60 @@ def test_transition_status_does_not_overwrite_approved_at_on_producing_to_confir
     second = repo.transition_status("ORD-001", OrderStatus.CONFIRMED)
 
     assert second.approved_at == first.approved_at
+
+
+def test_create_defaults_released_at_to_none(repo):
+    order = repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+
+    assert order.released_at is None
+
+
+def test_transition_status_stamps_released_at_on_confirmed_to_release(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+    repo.transition_status("ORD-001", OrderStatus.CONFIRMED)
+
+    updated = repo.transition_status("ORD-001", OrderStatus.RELEASE)
+
+    assert updated.released_at is not None
+
+
+def test_transition_release_to_any_other_status_raises(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+    repo.transition_status("ORD-001", OrderStatus.CONFIRMED)
+    repo.transition_status("ORD-001", OrderStatus.RELEASE)
+
+    with pytest.raises(ValueError):
+        repo.transition_status("ORD-001", OrderStatus.RELEASE)
+
+
+def test_transition_reserved_to_release_directly_raises(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+
+    with pytest.raises(ValueError):
+        repo.transition_status("ORD-001", OrderStatus.RELEASE)
+
+
+def test_transition_producing_to_release_directly_raises(repo):
+    repo.create(sample_id="S-001", customer_name="ACME", quantity=5, order_id="ORD-001")
+    repo.transition_status("ORD-001", OrderStatus.PRODUCING)
+
+    with pytest.raises(ValueError):
+        repo.transition_status("ORD-001", OrderStatus.RELEASE)
+
+
+def test_from_dict_loads_legacy_record_without_released_at_key():
+    legacy_record = {
+        "order_id": "ORD-001",
+        "sample_id": "S-001",
+        "customer_name": "ACME",
+        "quantity": 5,
+        "status": OrderStatus.CONFIRMED.value,
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "approved_at": "2026-01-01T00:00:01+00:00",
+    }
+
+    from sample_order_system.models.order import Order
+
+    order = Order.from_dict(legacy_record)
+
+    assert order.released_at is None
