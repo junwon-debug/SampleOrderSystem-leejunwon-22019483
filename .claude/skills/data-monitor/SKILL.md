@@ -1,18 +1,18 @@
 ---
 name: data-monitor
-description: Console monitoring dashboard patterns (order-count aggregation, stock status/remaining-ratio computation, polling refresh) for the SampleOrderSystem project, distilled from datamonitor-poc. Use when implementing PRD.md §4.5 모니터링 or any read-only dashboard over the Sample/Order JSON data.
+description: Console monitoring dashboard patterns (order-count aggregation, stock status/remaining-ratio computation, polling refresh) for the SampleOrderSystem project, distilled from datamonitor-poc. Use when implementing SPEC.md §3.5 모니터링 or any read-only dashboard over the Sample/Order JSON data.
 ---
 
 # Data Monitoring Dashboard (from `datamonitor-poc`)
 
 Source PoC: `datamonitor-poc`. It's a read-only console dashboard over the
 same Sample/Order JSON files as [[json-persistence]] — reuse its shape for
-PRD.md §4.5 (모니터링), but **replace its stock-threshold formula**, which
+SPEC.md §3.5 (모니터링), but **replace its stock-threshold formula**, which
 was a PoC-only placeholder since finalized differently by user feedback.
 
 ## What to reuse as-is
 
-### Order-count aggregation (matches PRD §4.5 / §6 rule #4 exactly)
+### Order-count aggregation (matches SPEC §3.5 / §5 rule #4 exactly)
 
 ```python
 TRACKED_ORDER_STATUSES = ["RESERVED", "CONFIRMED", "PRODUCING", "RELEASE"]
@@ -27,8 +27,8 @@ def order_counts_by_status(orders):
 ```
 
 `REJECTED` is excluded from `TRACKED_ORDER_STATUSES` entirely — a status
-with zero orders is still shown as `0`, not omitted. This is exactly PRD
-§4.5's "REJECTED는 집계에서 제외" requirement — port unchanged.
+with zero orders is still shown as `0`, not omitted. This is exactly SPEC
+§3.5's "REJECTED는 집계에서 제외" requirement — port unchanged.
 
 ### Polling/refresh CLI shape
 
@@ -62,7 +62,7 @@ def summary_dashboard(samples, orders):
     }
 ```
 
-Matches the summary figures shown on PRD's main-menu example screen
+Matches the summary figures shown on SPEC's main-menu example screen
 (등록 시료 종수, 총 재고, 전체 주문 건수, 생산 대기 건수) — reuse this shape for
 `main.py`'s main-menu summary line too, not just the monitoring screen.
 
@@ -76,7 +76,7 @@ STOCK_CAPACITY = 100       # PoC placeholder — do NOT carry into the real syst
 LOW_STOCK_RATIO = 0.2
 ```
 
-PRD.md §4.5 (finalized via user feedback) replaces this with a per-sample,
+SPEC.md §3.5 (finalized via user feedback) replaces this with a per-sample,
 order-driven formula. Implement this instead:
 
 ```python
@@ -95,13 +95,13 @@ def stock_status(stock: int, order_total: int) -> str:
     return "여유"
 
 def remaining_pct(stock: int, order_total: int) -> float:
-    denom = max(500, order_total)        # PRD-fixed floor, not a per-sample capacity field
+    denom = max(500, order_total)        # SPEC-fixed floor, not a per-sample capacity field
     return round(stock / denom * 100, 1)
 ```
 
 This is a direct swap-in replacement for this PoC's `_stock_status` /
 `remaining_pct` computation — same call sites, different formula. See
-`PRD.md` §4.5 for the authoritative definition if it's revised further.
+`SPEC.md` §3.5 for the authoritative definition if it's revised further.
 
 ## Known limitations to carry forward
 
@@ -119,5 +119,5 @@ This is a direct swap-in replacement for this PoC's `_stock_status` /
 REJECTED (with zero-count statuses still present), stock-status boundary
 values, remaining-percent calculation, and every summary-dashboard field.
 Port these, then replace the stock-status/remaining-pct test cases with
-ones asserting the PRD §4.5 formula above instead of the PoC's
+ones asserting the SPEC §3.5 formula above instead of the PoC's
 `STOCK_CAPACITY`-based one.

@@ -48,7 +48,7 @@ def next_order_seq_for_date(existing_orders, date_str) -> int:
 ```
 
 `SCREEN_SPEC.md`'s order-number format (`ORD-YYYYMMDD-XXXX`) is a **required**
-format per PRD.md §2 feedback, not just an example — this generator's
+format per SPEC.md §3 feedback, not just an example — this generator's
 `next_order_seq_for_date` already implements it correctly; reuse verbatim.
 
 ## Field value ranges (for realistic seed data)
@@ -80,7 +80,7 @@ All randomness flows through a single `random.Random(seed)` instance passed
 explicitly into every generation function (never the global `random`
 module) — this is what makes `--seed 42` reproduce identical output byte
 for byte. Keep this pattern if extending the generator (e.g. adding
-production-queue dummy entries per PRD §4.6): thread the same `rng` through
+production-queue dummy entries per SPEC §3.6): thread the same `rng` through
 rather than instantiating a new `Random()` per function.
 
 ## Known limitations to carry forward

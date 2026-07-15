@@ -38,7 +38,7 @@ src/<pkg>/
 main.py             # wiring/composition root + main loop start
 ```
 
-This maps directly onto PRD.md §4's seven screens (메인 메뉴 + 6 sub-menus) and
+This maps directly onto SPEC.md §3's seven screens (메인 메뉴 + 6 sub-menus) and
 `SCREEN_SPEC.md`'s screen numbering — keep controller/view names aligned to
 those section numbers so the mapping stays obvious.
 
@@ -50,7 +50,7 @@ those section numbers so the mapping stays obvious.
   change in the controller.
 - **Controller** holds the flow control only: read input via View, call
   Model, decide what to show next via View. Business rules that don't fit
-  in a one-line model call (e.g. the PRD §4.4.1 FIFO reservation decision)
+  in a one-line model call (e.g. the SPEC §3.4.1 FIFO reservation decision)
   belong in a controller method or a dedicated service the controller
   calls — not inside the View.
 - Views are **constructor-injected** into controllers, never constructed
@@ -90,10 +90,10 @@ def main() -> None:
 All wiring happens in one place (`main.py`); every controller receives its
 dependencies (repositories + view) through its constructor. Add the
 production-queue repository/controller here the same way when implementing
-PRD §4.6 (this PoC left `PRODUCING → CONFIRMED` as a dummy/unreachable
+SPEC §3.6 (this PoC left `PRODUCING → CONFIRMED` as a dummy/unreachable
 transition since production-line simulation was out of its scope — the
 real system must implement that transition via the FIFO logic in
-[[json-persistence]] + PRD §4.4.1, wired through a production controller
+[[json-persistence]] + SPEC §3.4.1, wired through a production controller
 here).
 
 ## Testing pattern to replicate

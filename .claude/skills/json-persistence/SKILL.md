@@ -84,13 +84,13 @@ TRANSITIONS = {
 
 `transition_status(order_id, new_status)` looks up the current status,
 checks `new_status` is in the allowed set, and raises `ValueError` on an
-invalid transition. This matches PRD.md's state diagram (§3) and business
-rules (§6) — reuse this table as-is. It also already reflects PRD rule #9
-(no transition out of `PRODUCING` back to `REJECTED`) and PRD rule #8 (no
+invalid transition. This matches SPEC.md's state diagram (§2) and business
+rules (§5) — reuse this table as-is. It also already reflects SPEC rule #9
+(no transition out of `PRODUCING` back to `REJECTED`) and SPEC rule #8 (no
 partial-release state — `RELEASE` is terminal).
 
 > **Not yet covered by this PoC, must be added for the real system:** the
-> FIFO stock-reservation decision logic in PRD.md §4.4.1 (whether a
+> FIFO stock-reservation decision logic in SPEC.md §3.4.1 (whether a
 > `RESERVED` order becomes `CONFIRMED` or `PRODUCING`, and how much to
 > queue for production) is business logic that sits **above** this
 > repository layer — implement it in a service/controller that calls
@@ -117,7 +117,7 @@ OrderRepository:
     delete(order_id) -> bool
 ```
 
-Note PRD.md explicitly excludes partial cancel/release (§7), so `delete` on
+Note PRD.md explicitly excludes partial cancel/release (§2), so `delete` on
 `Order` should likely not be exposed as a user-facing menu action in the
 real system even though the PoC keeps it as an unconditional hard delete
 for its own convenience.

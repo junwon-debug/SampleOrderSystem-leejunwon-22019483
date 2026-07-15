@@ -69,7 +69,7 @@
 ```
 test: define FIFO stock-reservation rules for order approval
 feat: implement FIFO reservation logic in ApprovalController
-test: define stock-status thresholds per PRD.md §4.5
+test: define stock-status thresholds per SPEC.md §3.5
 feat: replace placeholder stock-status formula with PRD-defined thresholds
 docs: update SCREEN_SPEC.md monitoring screen with remaining-pct formula
 fix: correct off-by-one in next_order_seq_for_date for cross-midnight orders
